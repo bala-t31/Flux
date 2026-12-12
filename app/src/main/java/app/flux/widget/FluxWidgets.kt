@@ -28,6 +28,7 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
+import androidx.glance.unit.ColorProvider as GlanceColor
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -148,7 +149,7 @@ class UsageWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 @Composable
-private fun UsageBody(d: WidgetData, accent: ColorProvider, wifi: ColorProvider, ring: Bitmap, bars: Bitmap) {
+private fun UsageBody(d: WidgetData, accent: GlanceColor, wifi: GlanceColor, ring: Bitmap, bars: Bitmap) {
     val size = LocalSize.current
     val wide = size.width >= 250.dp
     val tall = size.height >= 250.dp
@@ -222,7 +223,7 @@ private fun UsageBody(d: WidgetData, accent: ColorProvider, wifi: ColorProvider,
 }
 
 @Composable
-private fun Stat(label: String, value: String, color: ColorProvider) {
+private fun Stat(label: String, value: String, color: GlanceColor) {
     Column {
         Text(label, style = TextStyle(color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold))
         Text(value, style = TextStyle(color = Primary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
@@ -267,7 +268,7 @@ class SpeedWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 @Composable
-private fun SpeedLine(arrow: String, bps: Long, color: ColorProvider) {
+private fun SpeedLine(arrow: String, bps: Long, color: GlanceColor) {
     val (v, u) = Format.speedSplit(bps)
     Row(verticalAlignment = Alignment.Bottom) {
         Text(arrow, style = TextStyle(color = color, fontSize = 18.sp, fontWeight = FontWeight.Bold))

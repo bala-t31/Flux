@@ -68,6 +68,7 @@ class Backup(private val context: Context, private val db: FluxDatabase, private
             tmp.copyTo(target, overwrite = true)
             tmp.delete()
             settingsText?.let { applySettingsJson(JSONObject(it)) }
+            Unit
         }
     }
 

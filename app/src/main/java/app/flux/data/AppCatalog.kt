@@ -5,7 +5,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.net.TrafficStats
+import android.app.usage.NetworkStats
 import android.os.Process
 import android.util.LruCache
 import app.flux.data.db.AppLabel
@@ -67,8 +67,8 @@ class AppCatalog(private val context: Context, private val dao: AppLabelDao) {
 
     fun resolve(uid: Int): AppInfo {
         when (uid) {
-            TrafficStats.UID_REMOVED -> return AppInfo(uid, "Removed apps", null, AppInfo.Kind.Removed)
-            TrafficStats.UID_TETHERING -> return AppInfo(uid, "Hotspot & tethering", null, AppInfo.Kind.Tethering)
+            NetworkStats.Bucket.UID_REMOVED -> return AppInfo(uid, "Removed apps", null, AppInfo.Kind.Removed)
+            NetworkStats.Bucket.UID_TETHERING -> return AppInfo(uid, "Hotspot & tethering", null, AppInfo.Kind.Tethering)
             Process.SYSTEM_UID, 0 -> return AppInfo(uid, "Android system", "android", AppInfo.Kind.System)
         }
         val packages = runCatching { pm.getPackagesForUid(uid) }.getOrNull()
