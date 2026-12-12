@@ -64,7 +64,7 @@ import app.flux.util.rememberHaptics
 import kotlinx.coroutines.launch
 
 const val DEVELOPER_INSTAGRAM = "https://www.instagram.com/bala_t31/"
-const val WEBSITE = "https://getflux.netlify.app"
+const val WEBSITE = "https://getfluxapp.netlify.app"
 private const val GITHUB = "https://github.com/bala-t31/Flux"
 
 @Composable
@@ -256,7 +256,7 @@ fun SettingsScreen(
         item(key = "about") { AboutCard() }
         item(key = "links") {
             FluxCard(Modifier.fillMaxWidth(), padding = 0.dp) {
-                ActionRow("Website", "getflux.netlify.app") { open(context, WEBSITE) }
+                ActionRow("Website", "getfluxapp.netlify.app") { open(context, WEBSITE) }
                 RowDivider()
                 ActionRow("Source on GitHub", "bala-t31/Flux") { open(context, GITHUB) }
                 RowDivider()
