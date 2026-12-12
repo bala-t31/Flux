@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Flux</string>
+    <string name="widget_usage_description">Today\'s data usage, your plan and top apps</string>
+    <string name="widget_speed_description">Live download and upload speed</string>
+</resources>

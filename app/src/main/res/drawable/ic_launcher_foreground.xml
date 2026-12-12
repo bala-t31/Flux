@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <group android:scaleX="0.5" android:scaleY="0.5" android:translateX="6" android:translateY="6">
+        <path android:fillColor="@color/flux_icon_fg" android:pathData="M8,3.5L3.5,8.5h3.25V20.5h2.5V8.5h3.25ZM16,20.5l4.5,-5h-3.25V3.5h-2.5v12H11.5Z" />
+    </group>
+</vector>
