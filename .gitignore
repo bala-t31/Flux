@@ -11,3 +11,7 @@
 keystore.properties
 *.jks
 *.keystore
+
+# Local signing key — never commit
+Signing key (keep safe)/
+*.jks
