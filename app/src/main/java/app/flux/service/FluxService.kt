@@ -93,6 +93,7 @@ class FluxService : LifecycleService() {
                 if (now - lastSync >= interval) {
                     lastSync = now
                     runCatching { c.archiver.sync() }
+                    launch { runCatching { c.sync.runScheduled() } } // NetPeek: direct on Wi-Fi, else mailbox
                     refreshToday()
                     Notifications.post(this@FluxService, Notifications.ID_STATUS, buildStatus())
                     runCatching { Alerts.check(this@FluxService, c) }

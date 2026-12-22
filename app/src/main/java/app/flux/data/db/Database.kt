@@ -11,6 +11,8 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 /** Network: 0 = mobile, 1 = Wi-Fi. */
@@ -62,6 +64,47 @@ data class SpeedTestResult(
     val jitterMs: Int,
     val bytesUsed: Long,
 )
+
+// ---- The paired Mac's data (from NetPeek). Kept apart from the phone's own usage. ----
+
+/** A Mac app or program: bundle ID, or "mac:<program name>". */
+@Entity(tableName = "mac_apps")
+data class MacApp(
+    @PrimaryKey val id: String,
+    val name: String,
+)
+
+/** One Mac app's traffic in one time range. `net` is "mobile", "wifi", "wired" or "any". */
+@Entity(tableName = "mac_usage", primaryKeys = ["start", "appId", "net"])
+data class MacUsageRow(
+    val start: Long,
+    val endAt: Long,
+    val appId: String,
+    val net: String,
+    val rx: Long,
+    val tx: Long,
+    val fg: Long?,
+)
+
+/** The Mac's whole-device totals per range and network (not the sum of app rows). */
+@Entity(tableName = "mac_totals", primaryKeys = ["start", "net"])
+data class MacTotalRow(
+    val start: Long,
+    val endAt: Long,
+    val net: String,
+    val rx: Long,
+    val tx: Long,
+)
+
+data class MacNetTotal(val net: String, val rx: Long, val tx: Long) {
+    val total: Long get() = rx + tx
+}
+
+data class MacSlot(val start: Long, val endAt: Long, val bytes: Long)
+
+data class MacAppTotal(val appId: String, val name: String?, val rx: Long, val tx: Long) {
+    val total: Long get() = rx + tx
+}
 
 // ---- Query results ----
 
@@ -187,9 +230,70 @@ interface SpeedTestDao {
     suspend fun clear()
 }
 
+@Dao
+interface MacDao {
+    @Query("DELETE FROM mac_usage WHERE start >= :from AND start < :to")
+    suspend fun deleteUsage(from: Long, to: Long)
+
+    @Query("DELETE FROM mac_totals WHERE start >= :from AND start < :to")
+    suspend fun deleteTotals(from: Long, to: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertUsage(rows: List<MacUsageRow>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTotals(rows: List<MacTotalRow>)
+
+    @Upsert
+    suspend fun upsertApps(apps: List<MacApp>)
+
+    @Query("DELETE FROM mac_usage")
+    suspend fun clearUsage()
+
+    @Query("DELETE FROM mac_totals")
+    suspend fun clearTotals()
+
+    @Query("DELETE FROM mac_apps")
+    suspend fun clearApps()
+
+    @Query("SELECT net, SUM(rx) AS rx, SUM(tx) AS tx FROM mac_totals WHERE start >= :from AND start < :to GROUP BY net")
+    fun observeTotals(from: Long, to: Long): Flow<List<MacNetTotal>>
+
+    @Query("SELECT start, endAt, SUM(rx + tx) AS bytes FROM mac_totals WHERE start >= :from AND start < :to GROUP BY start, endAt ORDER BY start")
+    fun observeSlots(from: Long, to: Long): Flow<List<MacSlot>>
+
+    @Query(
+        "SELECT u.appId AS appId, a.name AS name, SUM(u.rx) AS rx, SUM(u.tx) AS tx FROM mac_usage u " +
+            "LEFT JOIN mac_apps a ON a.id = u.appId WHERE u.start >= :from AND u.start < :to " +
+            "GROUP BY u.appId ORDER BY SUM(u.rx + u.tx) DESC LIMIT :limit"
+    )
+    fun observeApps(from: Long, to: Long, limit: Int): Flow<List<MacAppTotal>>
+
+    @Query("SELECT MAX(endAt) FROM mac_totals")
+    suspend fun newestTotalEnd(): Long?
+}
+
+/** Adds the paired Mac's tables (Flux 0.2.0). */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `mac_apps` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, PRIMARY KEY(`id`))")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `mac_usage` (`start` INTEGER NOT NULL, `endAt` INTEGER NOT NULL, `appId` TEXT NOT NULL, " +
+                "`net` TEXT NOT NULL, `rx` INTEGER NOT NULL, `tx` INTEGER NOT NULL, `fg` INTEGER, PRIMARY KEY(`start`, `appId`, `net`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `mac_totals` (`start` INTEGER NOT NULL, `endAt` INTEGER NOT NULL, `net` TEXT NOT NULL, " +
+                "`rx` INTEGER NOT NULL, `tx` INTEGER NOT NULL, PRIMARY KEY(`start`, `net`))"
+        )
+    }
+}
+
 @Database(
-    entities = [UsageRow::class, AppLabel::class, WifiUsage::class, SpeedTestResult::class],
-    version = 1,
+    entities = [
+        UsageRow::class, AppLabel::class, WifiUsage::class, SpeedTestResult::class,
+        MacApp::class, MacUsageRow::class, MacTotalRow::class,
+    ],
+    version = 2,
     exportSchema = true,
 )
 abstract class FluxDatabase : RoomDatabase() {
@@ -197,12 +301,14 @@ abstract class FluxDatabase : RoomDatabase() {
     abstract fun apps(): AppLabelDao
     abstract fun wifi(): WifiDao
     abstract fun speedTests(): SpeedTestDao
+    abstract fun mac(): MacDao
 
     companion object {
         const val NAME = "flux.db"
 
         fun build(context: Context): FluxDatabase =
             Room.databaseBuilder(context, FluxDatabase::class.java, NAME)
+                .addMigrations(MIGRATION_1_2)
                 .build()
     }
 }

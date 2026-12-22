@@ -14,6 +14,9 @@ import app.flux.data.StatsAccess
 import app.flux.data.WifiTracker
 import app.flux.data.db.FluxDatabase
 import app.flux.service.Notifications
+import app.flux.sync.SyncManager
+import app.flux.sync.SyncMessages
+import app.flux.sync.SyncStore
 import app.flux.update.Updater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +49,8 @@ class AppContainer(val appContext: Context) {
     val speedTest = SpeedTest(database.speedTests(), scope)
     val backup = Backup(context, database, settings)
     val updater = Updater(context)
+    val syncStore = SyncStore(context)
+    val sync = SyncManager(context, syncStore, SyncMessages(database, catalog) { settings.settings.value }) { meter.link() }
 
     /** Excluded uids for SQL "NOT IN" (never empty). */
     fun excludedList(): List<Int> = settings.settings.value.excludedUids.toList() + Int.MIN_VALUE
