@@ -28,7 +28,7 @@ android {
         targetSdk = 35
         // CI passes these from the git tag; local builds use the defaults.
         versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 1
-        versionName = (project.findProperty("versionName") as String?) ?: "0.1.0"
+        versionName = (project.findProperty("versionName") as String?) ?: "0.2.0"
 
         // GitHub repo that hosts release APKs, as "owner/repo". Change this to yours.
         buildConfigField("String", "UPDATE_REPO", "\"bala-t31/Flux\"")

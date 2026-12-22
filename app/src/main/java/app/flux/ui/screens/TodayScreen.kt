@@ -69,6 +69,7 @@ fun TodayScreen(
     onApp: (Int) -> Unit,
     onAllApps: () -> Unit,
     onLive: () -> Unit,
+    onMac: () -> Unit = {},
 ) {
     val c = Flux.colors
     val db = container.database.usage()
@@ -158,6 +159,8 @@ fun TodayScreen(
             }
         }
 
+        item(key = "mac") { MacCard(container, today, onMac) }
+
         item(key = "sync") {
             Text(
                 if (lastSync > 0) "History saved · last update ${Format.time(lastSync)}" else "Building your history…",
@@ -165,6 +168,30 @@ fun TodayScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
+        }
+    }
+}
+
+/** The paired Mac's usage today (from NetPeek). Shown only when paired. */
+@Composable
+private fun MacCard(container: AppContainer, today: LocalDate, onMac: () -> Unit) {
+    val c = Flux.colors
+    val haptics = rememberHaptics()
+    val status by container.sync.status.collectAsStateWithLifecycle()
+    if (!status.paired) return
+    val start = Time.startOfDay(today)
+    val totals = remember(start) { container.database.mac().observeTotals(start, Long.MAX_VALUE) }
+        .collectAsStateWithLifecycle(emptyList()).value
+    FluxCard(Modifier.fillMaxWidth().pressable(pressedScale = 0.98f, onPress = { haptics.click() }, onClick = onMac), padding = 18.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(status.macName.ifBlank { "Your Mac" }, style = FluxType.bodyStrong, color = c.textPrimary)
+                Text(
+                    if (status.lastSyncAt > 0) "Mac today · synced ${Format.time(status.lastSyncAt)}" else "Mac today · not synced yet",
+                    style = FluxType.caption, color = c.textSecondary,
+                )
+            }
+            Text(Format.bytes(totals.sumOf { it.total }), style = FluxType.statValue, color = c.wifi)
         }
     }
 }

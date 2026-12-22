@@ -1,9 +1,6 @@
-The first version of Flux — a free, beautiful data usage monitor that keeps your history for years.
+Flux 0.2.0 — pair with NetPeek on your Mac.
 
-- Today: live total, mobile vs Wi-Fi, hour-by-hour chart, top apps
-- History: week / month / year charts, a 6-month calendar heatmap, all-time records
-- Apps: every app with foreground vs background, mobile vs Wi-Fi, 90-day detail
-- Insights: weekly recap, your daily rhythm, background data hogs, Wi-Fi by network
-- Data plan: daily or monthly quota ring, forecast, warnings and recharge reminders
-- Live speed in the status bar, a speed test with history, home-screen widgets and a Quick Settings tile
-- Backup to Google Drive (or any folder) with daily auto-backup, plus CSV export
+- New: Settings → Mac → Pair. Scan the code in NetPeek once; no account.
+- Your Mac's usage in Flux (today, last 14 days, top apps), and your phone's usage in NetPeek.
+- On the same Wi-Fi the two talk directly, end-to-end encrypted. Elsewhere they use an encrypted mailbox — switch it off any time ("Sync when away from home").
+- Mac usage is kept separate and never counted against your phone's data plan.

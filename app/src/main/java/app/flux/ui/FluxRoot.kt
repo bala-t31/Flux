@@ -46,6 +46,8 @@ import app.flux.ui.screens.ExcludedAppsSheet
 import app.flux.ui.screens.HistoryScreen
 import app.flux.ui.screens.InsightsScreen
 import app.flux.ui.screens.LiveScreen
+import app.flux.ui.screens.MacScreen
+import app.flux.ui.screens.PairScreen
 import app.flux.ui.screens.Onboarding
 import app.flux.ui.screens.PlanSheet
 import app.flux.ui.screens.SettingsScreen
@@ -79,6 +81,8 @@ fun FluxRoot(container: AppContainer) {
     var showPlan by rememberSaveable { mutableStateOf(false) }
     var showExcluded by rememberSaveable { mutableStateOf(false) }
     var showLive by rememberSaveable { mutableStateOf(false) }
+    var showPair by rememberSaveable { mutableStateOf(false) }
+    var showMac by rememberSaveable { mutableStateOf(false) }
     var openDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var openApp by rememberSaveable { mutableStateOf<Int?>(null) }
 
@@ -116,6 +120,8 @@ fun FluxRoot(container: AppContainer) {
         return
     }
 
+    BackHandler(enabled = showPair) { showPair = false }
+    BackHandler(enabled = !showPair && showMac) { showMac = false }
     BackHandler(enabled = openApp != null) { openApp = null }
     BackHandler(enabled = openApp == null && openDay != null) { openDay = null }
     BackHandler(enabled = openApp == null && openDay == null && (showPlan || showExcluded)) { showPlan = false; showExcluded = false }
@@ -143,6 +149,7 @@ fun FluxRoot(container: AppContainer) {
                     onApp = { openApp = it },
                     onAllApps = { tab = 2 },
                     onLive = { showLive = true },
+                    onMac = { showMac = true },
                 )
                 1 -> HistoryScreen(container, settings, today) { openDay = it.toEpochDay() }
                 2 -> AppsScreen(container, settings, today) { openApp = it }
@@ -177,6 +184,8 @@ fun FluxRoot(container: AppContainer) {
                 onChange = { container.settings.update(it) },
                 onPlan = { showPlan = true },
                 onExcluded = { showExcluded = true },
+                onPairMac = { showPair = true },
+                onMacPage = { showMac = true },
                 onBack = { showSettings = false },
             )
         }
@@ -206,6 +215,9 @@ fun FluxRoot(container: AppContainer) {
                 )
             }
         }
+
+        Overlay(showMac) { MacScreen(container, today) { showMac = false } }
+        Overlay(showPair) { PairScreen(container, onDone = { showPair = false; showMac = true }, onBack = { showPair = false }) }
 
         // In-app update pop-up (once per version; the Today banner stays until updated).
         val available = (updateState as? UpdateState.Available)?.update

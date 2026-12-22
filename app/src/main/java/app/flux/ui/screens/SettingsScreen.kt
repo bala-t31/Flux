@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +50,7 @@ import app.flux.ui.components.ActionRow
 import app.flux.ui.components.FluxCard
 import app.flux.ui.components.Label
 import app.flux.ui.components.RowDivider
+import app.flux.ui.components.SecondaryButton
 import app.flux.ui.components.SegmentedControl
 import app.flux.ui.components.SheetPage
 import app.flux.ui.components.SliderRow
@@ -74,6 +76,8 @@ fun SettingsScreen(
     onChange: ((AppSettings) -> AppSettings) -> Unit,
     onPlan: () -> Unit,
     onExcluded: () -> Unit,
+    onPairMac: () -> Unit,
+    onMacPage: () -> Unit,
     onBack: () -> Unit,
 ) {
     val c = Flux.colors
@@ -211,6 +215,12 @@ fun SettingsScreen(
             }
         }
 
+        // ---------- Mac (NetPeek) ----------
+        item(key = "macLabel") { Label("MAC (NETPEEK)") }
+        item(key = "mac") {
+            MacSection(container, onPairMac, onMacPage) { message = it }
+        }
+
         // ---------- Backup ----------
         item(key = "backupLabel") { Label("BACKUP & RESTORE") }
         item(key = "backup") {
@@ -275,6 +285,65 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 textAlign = TextAlign.Center,
             )
+        }
+    }
+}
+
+/** Pairing with NetPeek on a Mac: status, away switch, sync now, unpair. */
+@Composable
+private fun MacSection(container: AppContainer, onPair: () -> Unit, onMacPage: () -> Unit, onMessage: (String) -> Unit) {
+    val c = Flux.colors
+    val scope = rememberCoroutineScope()
+    val status by container.sync.status.collectAsStateWithLifecycle()
+    var confirmUnpair by remember { mutableStateOf(false) }
+    FluxCard(Modifier.fillMaxWidth(), padding = 0.dp) {
+        if (!status.paired) {
+            ActionRow(
+                "Pair with your Mac",
+                "With NetPeek on your Mac, each app shows the other device's usage. Scan once, no account.",
+                onClick = onPair,
+            )
+            return@FluxCard
+        }
+        ActionRow(
+            status.macName.ifBlank { "Your Mac" },
+            when {
+                status.running -> "Syncing…"
+                status.lastError != null -> status.lastError
+                status.lastSyncAt > 0 -> "Last synced ${Format.dateTime(status.lastSyncAt)}"
+                else -> "Not synced yet"
+            },
+            onClick = onMacPage,
+        )
+        RowDivider()
+        SwitchRow(
+            "Sync when away from home",
+            if (!status.macAway) "Turned off on your Mac, so it's off for both."
+            else "Uses an encrypted online mailbox when you're not on the same Wi-Fi. Turning it off stops it on both devices.",
+            status.away,
+        ) { v -> scope.launch { container.sync.setAway(v) } }
+        RowDivider()
+        ActionRow("Sync now") { scope.launch { container.sync.syncNow() } }
+        RowDivider()
+        if (!confirmUnpair) {
+            ActionRow("Unpair", accent = true) { confirmUnpair = true }
+        } else {
+            Column(Modifier.fillMaxWidth().padding(18.dp)) {
+                Text("Unpair from ${status.macName.ifBlank { "your Mac" }}?", style = FluxType.bodyStrong, color = c.textPrimary)
+                Text("Keep or delete the Mac's history on this phone?", style = FluxType.caption, color = c.textSecondary)
+                Spacer(Modifier.height(12.dp))
+                SecondaryButton("Unpair, keep Mac history") {
+                    confirmUnpair = false
+                    scope.launch { container.sync.unpair(keepHistory = true); onMessage("Unpaired. The Mac's history was kept.") }
+                }
+                Spacer(Modifier.height(8.dp))
+                SecondaryButton("Unpair and delete Mac history") {
+                    confirmUnpair = false
+                    scope.launch { container.sync.unpair(keepHistory = false); onMessage("Unpaired. The Mac's history was deleted.") }
+                }
+                Spacer(Modifier.height(8.dp))
+                SecondaryButton("Cancel") { confirmUnpair = false }
+            }
         }
     }
 }
