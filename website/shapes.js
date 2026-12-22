@@ -57,7 +57,7 @@ export function buildShapes(n, W, H, room) {
     years: { mode: 3, data: years(n, asp), rot: [.62, 0], spin: .05, off: [side * .92, tall ? mid('years') : .1, 0, tall ? Math.min(half * .19, high('years') / 7) : Math.min(1, half * .108)] },
     days: { mode: 4, data: tiles(n, asp, days), rot: tall ? [-.12, 0] : [-.3, 0], off: [0, tall ? mid('days') : .9, 0, tall ? fit('days', 7.4, 15.6) : fit('days', 26.5, 9)] },
     nets: { mode: 5, data: streams(n), rot: [0, 0], off: [0, tall ? mid('nets') : .3, 0, tall ? Math.min(1, high('nets') / 5.4) : 1] },
-    phone: { mode: 0, data: rings(n, asp), rot: [0, 0], sway: .3, off: [tall ? 0 : half * .42, tall ? -.6 : 0, -1.5, tall ? .8 : 1.04] },
+    phone: { mode: 0, data: rings(n, asp), rot: [0, 0], sway: .3, off: [tall ? 0 : half * .42, tall ? mid('phone') : 0, tall ? 0 : -1.5, tall ? Math.min(half * .195, .9) : 1.04] },
     get: { mode: 1, data: arrows(n, asp), rot: [0, 0], sway: .5, off: [0, tall ? mid('get') : 2.1, 0, tall ? fit('get', 8.6, 8.6) : .52] },
   };
   return { S, bub, days, tall };

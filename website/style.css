@@ -68,3 +68,5 @@ html:not(.live) .top { position: absolute; } html:not(.live) .scene { padding: 7
 @media (max-width: 370px) { .top { padding-left: 12px; } .cta { padding: 0 14px; font-size: 14px; } }
 @media (max-height: 700px) and (max-aspect-ratio: 95/100) { h1 { font-size: 36px; } h2, .live #days h2, .live #nets h2 { font-size: 30px; } .live #get .one { gap: 4px; } .cta.big { min-height: 50px; } }
 html:not(.live) .live-only { display: none !important; }
+/* On a phone the bar steps aside while you try the app, so the phone gets the room */
+@media (max-width: 600px) and (max-aspect-ratio: 95/100) { .top { transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s; } .live.tuck .top { transform: translateY(-110px); visibility: hidden; transition-delay: 0s, .45s; } .live #phone .words { top: max(12px, env(safe-area-inset-top)); } }
