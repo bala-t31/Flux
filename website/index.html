@@ -2,409 +2,93 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flux — Every megabyte, remembered</title>
-<meta name="claude:search" content="Product landing page for Flux, a free Android data usage monitor. Dark glassy design with a blue accent, an animated phone mock-up, a feature grid with a usage heatmap and app bars, download steps and a developer credit. Similar to an iOS-style app marketing site.">
-<meta name="description" content="Flux is a free, premium data usage monitor for Android. Per-app history kept for years, live speed, plan alerts and widgets. No ads. No account. Ever.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flux: Every megabyte, remembered</title>
+<meta name="description" content="Flux is a free Android app that shows which apps use your data, and keeps your history for years.">
+<link rel="canonical" href="https://getfluxapp.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getfluxapp.netlify.app/">
+<meta property="og:title" content="Flux: Every megabyte, remembered">
+<meta property="og:description" content="A free Android app that shows which apps use your data, and keeps your history for years.">
+<meta property="og:image" content="https://getfluxapp.netlify.app/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
-<meta property="og:title" content="Flux — Every megabyte, remembered">
-<meta property="og:description" content="A free, premium data usage monitor for Android. History that never fades.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b0b0f'/%3E%3Cpath fill='%230A84FF' d='M8,3.5L3.5,8.5h3.25V20.5h2.5V8.5h3.25ZM16,20.5l4.5,-5h-3.25V3.5h-2.5v12H11.5Z'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#000; --card:#111114; --card2:#1c1c1e; --line:rgba(255,255,255,.08);
-  --t1:#f5f5f7; --t2:#8e8e93; --t3:#48484a;
-  --blue:#0a84ff; --blue2:#409cff; --mint:#30d158; --amber:#ff9f0a; --red:#ff453a;
-  --glass:rgba(40,40,44,.55); --glass-stroke:rgba(255,255,255,.16);
-  --spring:cubic-bezier(.34,1.32,.5,1); --smooth:cubic-bezier(.22,1,.36,1);
-  --r:28px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--t1);font-family:Inter,system-ui,-apple-system,sans-serif;
-  font-feature-settings:"tnum","ss01","cv11";-webkit-font-smoothing:antialiased;overflow-x:hidden;letter-spacing:-.011em}
-a{color:inherit;text-decoration:none}
-img,svg{display:block}
-.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
-
-.ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;will-change:transform}
-.b1{width:60vmax;height:60vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle,rgba(10,132,255,.55),transparent 65%);animation:drift1 22s ease-in-out infinite alternate}
-.b2{width:48vmax;height:48vmax;right:-16vmax;top:8vmax;background:radial-gradient(circle,rgba(48,209,88,.28),transparent 65%);animation:drift2 26s ease-in-out infinite alternate}
-.b3{width:40vmax;height:40vmax;left:30vw;top:70vh;background:radial-gradient(circle,rgba(100,210,255,.22),transparent 65%);animation:drift1 30s ease-in-out infinite alternate-reverse}
-@keyframes drift1{to{transform:translate(8vmax,6vmax) scale(1.08)}}
-@keyframes drift2{to{transform:translate(-6vmax,10vmax) scale(.94)}}
-.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-main,header,footer{position:relative;z-index:2}
-
-.glass{background:var(--glass);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
-  border:1px solid var(--glass-stroke);box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
-
-.nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;
-  padding:7px 7px 7px 18px;border-radius:999px;width:min(720px,calc(100% - 28px))}
-.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:-.02em;margin-right:auto}
-.logo i{width:28px;height:28px;border-radius:8px;background:#0b0b0f;display:grid;place-items:center;border:1px solid var(--line)}
-.nav a.link{padding:9px 14px;border-radius:999px;font-size:14px;color:var(--t2);font-weight:500;transition:color .25s,background .25s}
-.nav a.link:hover{color:var(--t1);background:rgba(255,255,255,.07)}
-.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:600;font-size:15px;padding:13px 22px;
-  transition:transform .5s var(--spring),box-shadow .3s,background .3s;cursor:pointer;border:0;white-space:nowrap}
-.btn:active{transform:scale(.94);transition-duration:.12s}
-.btn-blue{background:var(--blue);color:#fff;box-shadow:0 8px 30px rgba(10,132,255,.4)}
-.btn-blue:hover{box-shadow:0 10px 44px rgba(10,132,255,.6);transform:translateY(-1px)}
-.btn-ghost{color:var(--t1)}
-.btn-ghost:hover{background:rgba(255,255,255,.1)}
-.nav .btn{padding:10px 18px;font-size:14px}
-@media(max-width:640px){.nav a.link{display:none}}
-
-.hero{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:40px;padding-top:120px;padding-bottom:60px}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:999px;font-size:13px;font-weight:500;color:var(--t2)}
-.eyebrow b{background:rgba(10,132,255,.18);color:var(--blue2);padding:3px 9px;border-radius:999px;font-weight:600}
-h1{font-size:clamp(48px,7.4vw,96px);line-height:.98;letter-spacing:-.055em;font-weight:800;margin:22px 0 22px}
-.grad{background:linear-gradient(100deg,#fff 0%,#b8dcff 35%,var(--blue2) 65%,var(--mint) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  background-size:200% 100%;animation:shine 8s ease-in-out infinite alternate}
-@keyframes shine{to{background-position:100% 0}}
-.lede{font-size:clamp(17px,1.6vw,20px);line-height:1.5;color:var(--t2);max-width:520px;letter-spacing:-.015em}
-.lede strong{color:var(--t1);font-weight:600}
-.cta{display:flex;gap:10px;margin-top:32px;flex-wrap:wrap}
-.meta{margin-top:18px;font-size:13px;color:var(--t3);display:flex;gap:16px;flex-wrap:wrap}
-.meta span::before{content:"✓ ";color:var(--blue2)}
-@media(max-width:900px){.hero{grid-template-columns:1fr;text-align:left;padding-top:110px}.stage{order:2}}
-
-/* ---------- Phone ---------- */
-.stage{display:grid;place-items:center;perspective:1400px}
-.phone{width:320px;height:660px;border-radius:52px;background:#050506;border:1px solid #2a2a2e;padding:12px;position:relative;
-  box-shadow:0 60px 120px rgba(10,132,255,.22),0 30px 60px rgba(0,0,0,.6),inset 0 0 0 2px #111;transform:rotateY(-10deg) rotateX(4deg);transition:transform 1s var(--smooth)}
-.phone:hover{transform:rotateY(0) rotateX(0)}
-.screen{width:100%;height:100%;border-radius:42px;background:#000;overflow:hidden;position:relative;padding:44px 14px 0}
-.notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:92px;height:26px;border-radius:20px;background:#000;border:1px solid #1a1a1a;z-index:3}
-.scr-sub{font-size:9px;letter-spacing:.14em;color:var(--t2);font-weight:600;margin-left:4px}
-.scr-title{font-size:27px;font-weight:700;letter-spacing:-.03em;margin:0 0 10px 4px}
-.card{background:var(--card);border-radius:22px;padding:14px;margin-bottom:9px}
-.k{font-size:9px;letter-spacing:.14em;color:var(--t2);font-weight:600}
-.big{font-size:38px;font-weight:700;letter-spacing:-.05em;line-height:1}
-.big small{font-size:15px;color:var(--t2);font-weight:600;letter-spacing:0}
-.row{display:flex;gap:8px;margin-top:12px}
-.net{flex:1;border-radius:16px;padding:10px}
-.net .l{font-size:10px;color:var(--t2)}
-.net .v{font-size:16px;font-weight:600;margin-top:3px}
-.net .s{font-size:9px;color:var(--t2);margin-top:2px}
-.ring{width:66px;height:66px}
-.bars{display:flex;align-items:flex-end;gap:3px;height:62px;margin-top:10px}
-.bars i{flex:1;border-radius:4px 4px 2px 2px;background:linear-gradient(var(--mint) var(--w,0%),var(--blue) var(--w,0%));height:0;transition:height 1.2s var(--spring)}
-.tabbar{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:8px;align-items:center}
-.tabs{flex:1;height:52px;border-radius:999px;display:flex;align-items:center;justify-content:space-around;padding:0 6px;position:relative}
-.tab{font-size:8px;color:var(--t1);display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:600;z-index:1}
-.tab.on{color:var(--blue2)}
-.pill{position:absolute;left:6px;top:5px;bottom:5px;width:24%;border-radius:999px;background:rgba(255,255,255,.14)}
-.side{width:52px;height:52px;border-radius:50%;display:grid;place-items:center}
-
-/* ---------- Sections ---------- */
-section{padding:110px 0}
-.kicker{font-size:13px;letter-spacing:.16em;color:var(--blue2);font-weight:700;text-transform:uppercase}
-h2{font-size:clamp(36px,5vw,64px);line-height:1.02;letter-spacing:-.045em;font-weight:800;margin:14px 0 18px;max-width:840px}
-.sec-lede{font-size:19px;color:var(--t2);line-height:1.5;max-width:640px}
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:54px}
-.tile{background:linear-gradient(180deg,#141418,#0c0c0f);border:1px solid var(--line);border-radius:var(--r);padding:28px;position:relative;overflow:hidden;min-height:240px}
-.tile h3{font-size:22px;letter-spacing:-.03em;font-weight:700;margin-bottom:8px}
-.tile p{color:var(--t2);font-size:15px;line-height:1.5;max-width:420px}
-.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}.s6{grid-column:span 6}
-@media(max-width:900px){.s2,.s3,.s4{grid-column:span 6}}
-.ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin-bottom:18px}
-
-.heat{display:grid;grid-template-columns:repeat(26,1fr);grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;margin-top:24px}
-.heat i{aspect-ratio:1;border-radius:3px;background:#1c1c1e;transform:scale(.4);opacity:0;transition:transform .6s var(--spring),opacity .4s}
-.heat.in i{transform:scale(1);opacity:1}
-
-.apps{margin-top:20px;display:flex;flex-direction:column;gap:12px}
-.app{display:flex;align-items:center;gap:12px}
-.app b{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:15px;font-weight:700}
-.app .m{flex:1}
-.app .n{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
-.app .n span{color:var(--t2);font-weight:500}
-.track{height:5px;border-radius:9px;background:#2a2a2e;margin-top:6px;overflow:hidden}
-.track i{display:block;height:100%;border-radius:9px;background:var(--blue);width:0;transition:width 1.4s var(--smooth)}
-.in .track i{width:var(--w)}
-
-.quota{display:flex;align-items:center;gap:22px;margin-top:22px}
-.quota svg circle{transition:stroke-dashoffset 1.6s var(--smooth)}
-.speed{font-size:54px;font-weight:800;letter-spacing:-.05em;margin-top:18px;line-height:1}
-.speed small{font-size:16px;color:var(--t2);font-weight:600;letter-spacing:0}
-.sbar{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:8px 14px;border-radius:999px;font-size:13px;color:var(--t2)}
-.sbar b{color:var(--t1);font-weight:700;line-height:1;font-size:11px;text-align:center}
-
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:48px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px}
-.step em{font-style:normal;width:34px;height:34px;border-radius:50%;background:rgba(10,132,255,.18);color:var(--blue2);display:grid;place-items:center;font-weight:700;margin-bottom:16px}
-.step h3{font-size:19px;letter-spacing:-.02em;margin-bottom:6px}
-.step p{color:var(--t2);font-size:15px;line-height:1.5}
-@media(max-width:800px){.steps{grid-template-columns:1fr}}
-
-.dev{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:40px;padding:26px;border-radius:var(--r)}
-.dev img{width:84px;height:84px;border-radius:50%;border:2px solid var(--blue);padding:3px;object-fit:cover}
-.ig{background:linear-gradient(90deg,#833ab4,#e1306c,#f77737);color:#fff}
-
-.final{text-align:center;padding:140px 0}
-.final h2{margin:14px auto 18px}
-.final .cta{justify-content:center}
-footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--t3);font-size:13px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-
-.rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--smooth),transform .9s var(--smooth)}
-.rv.in{opacity:1;transform:none}
-.d1{transition-delay:.08s}.d2{transition-delay:.16s}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
-</style>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="alternate icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/touch-icon.png">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="style.css">
+<script>
+// The moving story needs WebGL and a visitor who is fine with motion. Everyone else gets the plain page.
+try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('live'); } catch {}
+</script>
+<script type="module" src="app.js"></script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="flux" viewBox="0 0 24 24"><path d="M8,3.5L3.5,8.5h3.25V20.5h2.5V8.5h3.25ZM16,20.5l4.5,-5h-3.25V3.5h-2.5v12H11.5Z"/></symbol>
-  <symbol id="hist" viewBox="0 0 24 24"><path d="M13,3a9,9 0 0,0 -9,9H1l3.89,3.89 0.07,0.14L9,12H6c0,-3.87 3.13,-7 7,-7s7,3.13 7,7 -3.13,7 -7,7c-1.93,0 -3.68,-0.79 -4.94,-2.06l-1.42,1.42A8.95,8.95 0 0,0 13,21a9,9 0 0,0 0,-18zM12,8v5l4.28,2.54 0.72,-1.21 -3.5,-2.08V8H12z"/></symbol>
-  <symbol id="apps" viewBox="0 0 24 24"><path d="M4,8h4V4H4V8zM10,20h4v-4h-4V20zM4,20h4v-4H4V20zM4,14h4v-4H4V14zM10,14h4v-4h-4V14zM16,4v4h4V4H16zM10,8h4V4h-4V8zM16,14h4v-4h-4V14zM16,20h4v-4h-4V20z"/></symbol>
-  <symbol id="ins" viewBox="0 0 24 24"><path d="M16,6l2.29,2.29 -4.88,4.88 -4,-4L2,16.59 3.41,18l6,-6 4,4 6.3,-6.29L22,12V6z"/></symbol>
-  <symbol id="today" viewBox="0 0 24 24"><path d="M20,3h-1V1h-2v2H7V1H5v2H4C2.9,3 2,3.9 2,5v16c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V5C22,3.9 21.1,3 20,3zM20,21H4V8h16V21z"/></symbol>
-  <symbol id="speed" viewBox="0 0 24 24"><path d="M20.38,8.57l-1.23,1.85a8,8 0,0 1,-0.22 7.58L5.07,18A8,8 0,0 1,15.58 6.85l1.85,-1.23A10,10 0,0 0,3.35 19a2,2 0,0 0,1.72 1h13.85a2,2 0,0 0,1.74 -1a10,10 0,0 0,-0.27 -10.44zM10.59,15.41a2,2 0,0 0,2.83 0l5.66,-8.49 -8.49,5.66a2,2 0,0 0,0 2.83z"/></symbol>
-  <symbol id="plan" viewBox="0 0 24 24"><path d="M13,2.05v3.03c3.39,0.49 6,3.39 6,6.92 0,0.9 -0.18,1.75 -0.48,2.54l2.6,1.53c0.56,-1.24 0.88,-2.62 0.88,-4.07 0,-5.18 -3.95,-9.45 -9,-9.95zM12,19c-3.87,0 -7,-3.13 -7,-7 0,-3.53 2.61,-6.43 6,-6.92V2.05c-5.06,0.5 -9,4.76 -9,9.95 0,5.52 4.47,10 9.99,10 3.31,0 6.24,-1.61 8.06,-4.09l-2.6,-1.53C16.17,17.98 14.21,19 12,19z"/></symbol>
-  <symbol id="wifi" viewBox="0 0 24 24"><path d="M1,9l2,2c4.97,-4.97 13.03,-4.97 18,0l2,-2C16.93,2.93 7.08,2.93 1,9zM9,17l3,3 3,-3c-1.65,-1.66 -4.34,-1.66 -6,0zM5,13l2,2c2.76,-2.76 7.24,-2.76 10,0l2,-2C15.14,9.14 8.87,9.14 5,13z"/></symbol>
-  <symbol id="shield" viewBox="0 0 24 24"><path d="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5L12,1zM10,17l-4,-4 1.41,-1.41L10,14.17l6.59,-6.59L18,9l-8,8z"/></symbol>
-</svg>
-
-<div class="ambient"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-<div class="grain"></div>
-
-<header class="nav glass">
-  <a class="logo" href="#"><i><svg width="16" height="16" fill="#0a84ff"><use href="#flux"/></svg></i>Flux</a>
-  <a class="link" href="#features">Features</a>
-  <a class="link" href="#history">History</a>
-  <a class="link" href="#download">Download</a>
-  <a class="btn btn-blue" href="https://github.com/bala-t31/Flux/releases/latest/download/Flux.apk">Get Flux</a>
+<a class="skip" href="#get">Skip to download</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="top glass">
+  <a class="brand" href="#hero"><img src="img/logo.svg" alt="" width="28" height="28">Flux</a>
+  <nav aria-label="Page sections"><a href="#apps">Apps</a><a href="#years">History</a><a href="#nets">Networks</a><a href="#phone">Features</a></nav>
+  <div class="gets">
+    <a class="cta quiet" href="https://github.com/Shubho1123/NetPeek/releases/latest/download/NetPeek.dmg" aria-label="Download NetPeek for Mac">Mac</a>
+    <a class="cta" href="#get">Get Flux</a>
+  </div>
 </header>
 
 <main>
-  <div class="wrap hero">
-    <div>
-      <a class="eyebrow glass rv" href="#download"><b>Free</b> No ads · No account · Android 8+</a>
-      <h1 class="rv d1">Every megabyte,<br><span class="grad">remembered.</span></h1>
-      <p class="lede rv d2">Flux keeps a <strong>detailed, hour-by-hour history</strong> of your mobile data and Wi-Fi — every app, for years. Live speed, plan alerts and gorgeous widgets, in a design that feels at home on iPhone and Android alike.</p>
-      <div class="cta rv d2">
-        <a class="btn btn-blue" href="https://github.com/bala-t31/Flux/releases/latest/download/Flux.apk"><svg width="18" height="18" fill="currentColor"><use href="#flux"/></svg>Download Flux (APK)</a>
-        <a class="btn btn-ghost glass" href="#features">See what it does</a>
-      </div>
-      <div class="meta rv d2"><span>Data stays on your phone</span><span>Updates itself</span><span>Free forever</span></div>
-    </div>
-
-    <div class="stage rv d2">
-      <div class="phone">
-        <div class="screen">
-          <div class="notch"></div>
-          <div class="scr-sub">SAT, 12 DEC</div>
-          <div class="scr-title">Today</div>
-          <div class="card">
-            <div style="display:flex;align-items:center;justify-content:space-between">
-              <div><div class="k">USED TODAY</div><div class="big"><span id="heroNum">0.00</span> <small>GB</small></div></div>
-              <svg class="ring" viewBox="0 0 66 66"><circle cx="33" cy="33" r="27" fill="none" stroke="#2a2a2e" stroke-width="8"/>
-                <circle id="ringA" cx="33" cy="33" r="27" fill="none" stroke="#0a84ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="169.6" transform="rotate(-90 33 33)" style="transition:stroke-dashoffset 1.6s var(--smooth)"/>
-                <circle id="ringB" cx="33" cy="33" r="27" fill="none" stroke="#30d158" stroke-width="8" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="169.6" transform="rotate(194 33 33)" style="transition:stroke-dashoffset 1.6s var(--smooth) .3s"/></svg>
-            </div>
-            <div class="row">
-              <div class="net" style="background:rgba(10,132,255,.13)"><div class="l">Mobile data</div><div class="v">4.28 GB</div><div class="s">↓ 4.0 GB ↑ 280 MB</div></div>
-              <div class="net" style="background:rgba(48,209,88,.12)"><div class="l">Wi-Fi</div><div class="v">3.16 GB</div><div class="s">↓ 2.9 GB ↑ 230 MB</div></div>
-            </div>
-          </div>
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600"><span>Hour by hour</span><span style="color:var(--t2)">7.44 GB</span></div>
-            <div class="bars" id="phoneBars"></div>
-          </div>
-          <div class="card" style="display:flex;justify-content:space-between;align-items:center">
-            <div><div style="font-size:12px;font-weight:600">Daily quota</div><div style="font-size:10px;color:var(--t2)">Resets in 6h 12m</div></div>
-            <div style="font-size:15px;font-weight:700;color:var(--blue2)">620 MB left</div>
-          </div>
-          <div class="tabbar">
-            <div class="tabs glass"><div class="pill"></div>
-              <div class="tab on"><svg width="15" height="15" fill="currentColor"><use href="#today"/></svg>Today</div>
-              <div class="tab"><svg width="15" height="15" fill="currentColor"><use href="#hist"/></svg>History</div>
-              <div class="tab"><svg width="15" height="15" fill="currentColor"><use href="#apps"/></svg>Apps</div>
-              <div class="tab"><svg width="15" height="15" fill="currentColor"><use href="#ins"/></svg>Insights</div>
-            </div>
-            <div class="side glass"><svg width="18" height="18" fill="#fff"><use href="#speed"/></svg></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <section id="features">
-    <div class="wrap">
-      <div class="kicker rv">Features</div>
-      <h2 class="rv d1">Not just how much. <span class="grad">Who, when and where.</span></h2>
-      <p class="sec-lede rv d2">The usual data monitor shows you today's number. Flux shows you the story behind it — and keeps it.</p>
-
-      <div class="bento">
-        <div class="tile s4 rv" id="history">
-          <div class="ic" style="background:rgba(10,132,255,.16)"><svg width="22" height="22" fill="#409cff"><use href="#hist"/></svg></div>
-          <h3>A history that never fades</h3>
-          <p>Android forgets your usage after a few weeks. Flux saves it every hour into its own archive, so your heatmap just keeps growing — months, then years.</p>
-          <div class="heat" id="heat"></div>
-        </div>
-        <div class="tile s2 rv d1">
-          <div class="ic" style="background:rgba(255,159,10,.16)"><svg width="22" height="22" fill="#ff9f0a"><use href="#plan"/></svg></div>
-          <h3>Your plan, handled</h3>
-          <p>Daily packs like 2 GB/day or monthly plans. A quota ring, a forecast, and an alert before you run out.</p>
-          <div class="quota">
-            <svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="#2a2a2e" stroke-width="10"/>
-              <circle id="quotaRing" cx="48" cy="48" r="40" fill="none" stroke="#ff9f0a" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" transform="rotate(-90 48 48)"/></svg>
-            <div><div style="font-size:26px;font-weight:800;letter-spacing:-.04em">87%</div><div style="color:var(--t2);font-size:13px">"At this pace you'll run out at 9:40 PM."</div></div>
-          </div>
-        </div>
-
-        <div class="tile s3 rv">
-          <div class="ic" style="background:rgba(48,209,88,.16)"><svg width="22" height="22" fill="#30d158"><use href="#apps"/></svg></div>
-          <h3>Every app, in detail</h3>
-          <p>Foreground vs background, mobile vs Wi-Fi, downloaded vs uploaded, peak hour — for every app, even ones you've uninstalled.</p>
-          <div class="apps" id="apps">
-            <div class="app"><b style="background:rgba(255,69,58,.18);color:#ff453a">C</b><div class="m"><div class="n">Cricket stream<span>5.85 GB</span></div><div class="track"><i style="--w:100%"></i></div></div></div>
-            <div class="app"><b style="background:rgba(48,209,88,.18);color:#30d158">W</b><div class="m"><div class="n">WhatsApp<span>525 MB · 41% background</span></div><div class="track"><i style="--w:22%"></i></div></div></div>
-            <div class="app"><b style="background:rgba(191,90,242,.18);color:#bf5af2">I</b><div class="m"><div class="n">Instagram<span>487 MB</span></div><div class="track"><i style="--w:19%"></i></div></div></div>
-          </div>
-        </div>
-        <div class="tile s3 rv d1">
-          <div class="ic" style="background:rgba(100,210,255,.16)"><svg width="22" height="22" fill="#64d2ff"><use href="#speed"/></svg></div>
-          <h3>Live speed, everywhere</h3>
-          <p>Your current speed right in the status bar, a live graph, and a built-in speed test that remembers every result.</p>
-          <div class="speed"><span id="liveSpeed">2.4</span> <small>MB/s ↓</small></div>
-          <div class="sbar glass"><b>2.4<br>MB/s</b> 9:41 · status bar</div>
-        </div>
-
-        <div class="tile s2 rv">
-          <div class="ic" style="background:rgba(191,90,242,.16)"><svg width="22" height="22" fill="#bf5af2"><use href="#ins"/></svg></div>
-          <h3>Insights</h3>
-          <p>A weekly recap, your daily rhythm, late-night usage and the apps quietly eating data in the background.</p>
-        </div>
-        <div class="tile s2 rv d1">
-          <div class="ic" style="background:rgba(48,209,88,.16)"><svg width="22" height="22" fill="#30d158"><use href="#wifi"/></svg></div>
-          <h3>Wi-Fi by network</h3>
-          <p>See how much you use at home, at work or on a friend's hotspot.</p>
-        </div>
-        <div class="tile s2 rv d2">
-          <div class="ic" style="background:rgba(10,132,255,.16)"><svg width="22" height="22" fill="#409cff"><use href="#today"/></svg></div>
-          <h3>Widgets & tile</h3>
-          <p>iOS-style home-screen widgets in three sizes, a live speed widget and a Quick Settings tile.</p>
-        </div>
-
-        <div class="tile s6 rv">
-          <div class="ic" style="background:rgba(255,255,255,.08)"><svg width="22" height="22" fill="#f5f5f7"><use href="#shield"/></svg></div>
-          <h3>Private by design. Backed up by you.</h3>
-          <p style="max-width:760px">No account, no ads, no tracking — your history lives on your phone. Back it up to Google Drive with one tap (it refreshes itself daily), restore it on a new phone, or export everything to a spreadsheet.</p>
-        </div>
-      </div>
+  <section id="hero" class="scene">
+    <div class="words">
+      <h1>Every megabyte, <em>remembered.</em></h1>
+      <p>Flux shows where your data goes, and never forgets it.</p>
+      <p class="acts"><a class="cta big" href="https://github.com/bala-t31/Flux/releases/latest/download/Flux.apk">Download Flux</a><span>Free. Android 8 or later.</span></p>
     </div>
   </section>
-
-  <section id="download">
-    <div class="wrap">
-      <div class="kicker rv">Get Flux</div>
-      <h2 class="rv d1">Three steps. <span class="grad">Then it just works.</span></h2>
-      <div class="steps">
-        <div class="step rv"><em>1</em><h3>Download the APK</h3><p>Tap the button below on your Android phone. If asked, allow your browser to install apps.</p></div>
-        <div class="step rv d1"><em>2</em><h3>Allow usage access</h3><p>Flux asks once — find Flux in the list and switch it on. That's how it reads data usage. Nothing leaves your phone.</p></div>
-        <div class="step rv d2"><em>3</em><h3>Watch history grow</h3><p>Flux brings in what Android still remembers, then records every hour from now on. New versions pop up automatically.</p></div>
-      </div>
-      <div class="dev glass rv">
-        <img src="developer.webp" alt="Tanmoy, developer of Flux" width="84" height="84">
-        <div style="flex:1;min-width:220px">
-          <div style="color:var(--t2);font-size:14px">Made with ♥ by</div>
-          <div style="font-size:24px;font-weight:700;letter-spacing:-.03em">Tanmoy <span style="color:var(--t2);font-size:15px;font-weight:500">@bala_t31</span></div>
-          <div style="color:var(--t2);font-size:14px;margin-top:4px">Also made <a href="https://getvolta.netlify.app" style="color:var(--blue2)">Volta</a>. Found a bug or have an idea? I read every message.</div>
-        </div>
-        <a class="btn ig" href="https://www.instagram.com/bala_t31/">Feedback on Instagram</a>
-      </div>
-    </div>
+  <section id="apps" class="scene">
+    <div class="words"><h2>Your apps, <em>by size.</em></h2><p>The bigger the ball, the more it used today.</p><p class="tip live-only">Tap one to see its month.</p></div>
+    <div id="balls" class="live-only"></div>
   </section>
-
-  <section class="final">
-    <div class="wrap">
-      <div class="kicker rv">Free forever</div>
-      <h2 class="rv d1">Know your data.<br><span class="grad">All of it.</span></h2>
-      <div class="cta rv d2">
-        <a class="btn btn-blue" href="https://github.com/bala-t31/Flux/releases/latest/download/Flux.apk"><svg width="18" height="18" fill="currentColor"><use href="#flux"/></svg>Download for Android</a>
-        <a class="btn btn-ghost glass" href="https://github.com/bala-t31/Flux">Source on GitHub</a>
-      </div>
+  <section id="years" class="scene">
+    <div class="words"><h2>Android forgets. <em>Flux doesn’t.</em></h2><p>Your phone drops the details after a few weeks. Flux saves them every hour, for years.</p><p class="count live-only"><b id="count">0</b><span>days kept</span></p></div>
+  </section>
+  <section id="days" class="scene">
+    <div class="words"><h2>Find any day <em>in seconds.</em></h2><p class="tip live-only">Tap a square to open it.</p></div>
+    <div id="day" class="chip glass live-only"><span></span><b></b></div>
+  </section>
+  <section id="nets" class="scene">
+    <div class="words"><h2>Mobile data and Wi‑Fi, <em>kept apart.</em></h2></div>
+    <div class="panel glass live-only"><p><b id="sum"></b><span id="sumOf"></span></p><div id="nets-sw" role="group" aria-label="Networks"></div></div>
+  </section>
+  <section id="phone" class="scene">
+    <div class="words"><h2>Try it <em>right here.</em></h2><div id="list" role="tablist" aria-label="Features"></div><p id="line"></p></div>
+    <div id="device" role="tabpanel"></div>
+  </section>
+  <section id="get" class="scene">
+    <div class="words"><h2>Free. No ads. <em>No account.</em></h2><p>Your history stays on your phone.</p>
+      <p class="acts"><span class="one"><a class="cta big" href="https://github.com/bala-t31/Flux/releases/latest/download/Flux.apk">Download Flux</a><span>Android 8 or later</span></span><span class="one"><a class="cta big quiet" href="https://github.com/Shubho1123/NetPeek/releases/latest/download/NetPeek.dmg">Get NetPeek for Mac</a><span>macOS 14 or later</span></span></p>
     </div>
   </section>
 </main>
+<div id="run" aria-hidden="true"></div>
 
-<footer>
-  <div class="wrap">
-    <span>© <span id="yr">2026</span> Flux · Made by Tanmoy</span>
-    <span><a href="https://github.com/bala-t31/Flux/releases">Releases</a> · <a href="https://www.instagram.com/bala_t31/">Instagram</a></span>
+<footer class="after">
+  <h2>First time opening it</h2>
+  <ol class="cards">
+    <li><b>Download it</b><p>Open the file on your phone, and allow your browser to install apps.</p></li>
+    <li><b>Turn on usage access</b><p>Flux asks for it once. That is how it reads each app’s count.</p></li>
+    <li><b>Leave it running</b><p>Flux saves your usage every hour from then on.</p></li>
+  </ol>
+  <div class="ask">
+    <details><summary>Why does Flux need usage access?</summary><p>Android keeps the data count for each app behind this permission. Flux uses it to read how much data every app sent and received, and when. It can’t see your messages, the pages you open or anything you type.</p></details>
+    <details><summary>When does Flux go online?</summary><p>To check GitHub for updates, and to run the speed test (Cloudflare) when you start one. If you turn on backup, your file goes to the place you choose, such as Google Drive. Pairing with a computer is still an early test and stays off unless you set it up. There are no ads and no tracking.</p></details>
+    <details><summary>How do I get it on Mac?</summary><p>Flux is only for Android. Its sister app, <a href="https://netpeek.netlify.app">NetPeek</a>, does the same job on a Mac: it shows which apps use your internet and where it goes.</p></details>
+  </div>
+  <div class="fine">
+    <p class="maker"><img src="developer.webp" alt="" width="44" height="44" loading="lazy"><span>Made by Tanmoy. Found a bug or have an idea? <a href="https://www.instagram.com/bala_t31/">Tell me on Instagram</a>.</span></p>
+    <p class="flinks"><a href="https://github.com/bala-t31/Flux">GitHub</a><a href="https://github.com/bala-t31/Flux/releases/latest">What’s new</a><a href="https://netpeek.netlify.app">NetPeek for Mac</a><a href="https://getvolta.netlify.app">Volta, my battery app</a></p>
+    <p>All the numbers you play with here are examples. How far back Flux can go depends on when you install it.</p>
   </div>
 </footer>
-
-<script>
-(() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.getElementById('yr').textContent = new Date().getFullYear();
-
-  // Phone bars (24 hours, mobile bottom / Wi-Fi top).
-  const hours = [2,1,1,0,0,0,1,3,5,4,3,4,6,5,4,4,5,7,8,9,10,12,9,5];
-  const wifiShare = [.8,.8,.8,0,0,0,.6,.5,.1,0,0,0,0,0,0,.1,.3,.6,.7,.7,.6,.5,.6,.7];
-  const pb = document.getElementById('phoneBars');
-  const max = Math.max(...hours);
-  hours.forEach((h, i) => {
-    const el = document.createElement('i');
-    el.style.setProperty('--w', (wifiShare[i] * 100) + '%');
-    el.dataset.h = Math.max(6, h / max * 100) + '%';
-    pb.appendChild(el);
-  });
-
-  // Heatmap (26 weeks).
-  const heat = document.getElementById('heat');
-  for (let i = 0; i < 26 * 7; i++) {
-    const el = document.createElement('i');
-    const v = Math.random() < .08 ? 0 : Math.pow(Math.random(), 1.6);
-    el.style.background = v === 0 ? '#1c1c1e' : `rgba(10,132,255,${.18 + .82 * v})`;
-    el.style.transitionDelay = (Math.floor(i / 7) * 18) + 'ms';
-    heat.appendChild(el);
-  }
-
-  // Count-up hero number + rings.
-  function heroIn() {
-    const target = 7.44, num = document.getElementById('heroNum'), t0 = performance.now();
-    const step = t => {
-      const p = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - p, 3);
-      num.textContent = (target * e).toFixed(2);
-      if (p < 1) requestAnimationFrame(step);
-    };
-    reduce ? (num.textContent = target.toFixed(2)) : requestAnimationFrame(step);
-    document.getElementById('ringA').style.strokeDashoffset = 169.6 * (1 - .56);
-    document.getElementById('ringB').style.strokeDashoffset = 169.6 * (1 - .40);
-    [...pb.children].forEach((el, i) => setTimeout(() => el.style.height = el.dataset.h, reduce ? 0 : 300 + i * 30));
-  }
-  setTimeout(heroIn, 350);
-
-  // Reveal on scroll.
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (!en.isIntersecting) return;
-      en.target.classList.add('in');
-      en.target.querySelectorAll('.heat,.apps').forEach(x => x.classList.add('in'));
-      if (en.target.querySelector('#quotaRing')) document.getElementById('quotaRing').style.strokeDashoffset = 251.3 * (1 - .87);
-      io.unobserve(en.target);
-    });
-  }, { threshold: .18 });
-  document.querySelectorAll('.rv').forEach(el => io.observe(el));
-
-  // Live speed ticker.
-  const ls = document.getElementById('liveSpeed');
-  let s = 2.4;
-  if (!reduce) setInterval(() => {
-    s = Math.max(.3, Math.min(9.8, s + (Math.random() - .45) * 1.2));
-    ls.textContent = s.toFixed(1);
-  }, 900);
-})();
-</script>
 </body>
 </html>
